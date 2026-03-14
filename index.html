@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dot Internet - Vibrant Media & Server Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            font-family: 'Inter', 'Segoe UI', 'Arial', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --background: 220 20% 98%;
+            --foreground: 224 71.4% 4.1%;
+            --card: 0 0% 100%;
+            --card-foreground: 224 71.4% 4.1%;
+            --primary: 221.2 83.2% 53.3%;
+            --primary-foreground: 210 20% 98%;
+            --primary-hover: 217.2 91.2% 59.8%;
+            --secondary: 220 14.3% 95.9%;
+            --secondary-foreground: 220.9 39.3% 11%;
+            --muted: 220 14.3% 95.9%;
+            --muted-foreground: 220 8.9% 46.1%;
+            --border: 220 13% 91%;
+        }
+
+        /* Soothing "Slate" Dark Theme */
+
+        .dark {
+            --background: 222 47% 11%;
+            /* Dark Slate Blue */
+            --foreground: 210 40% 96%;
+            /* Soft White/Light Gray */
+            --card: 222 47% 14%;
+            /* Slightly lighter Slate */
+            --card-foreground: 210 40% 96%;
+            --primary: 217.2 91.2% 59.8%;
+            --primary-foreground: 210 20% 98%;
+            --primary-hover: 221.2 83.2% 53.3%;
+            --secondary: 222 47% 20%;
+            /* Lighter accent for buttons */
+            --secondary-foreground: 210 40% 96%;
+            --muted: 222 47% 20%;
+            --muted-foreground: 215 20% 65%;
+            /* Softer Muted Text */
+            --border: 222 47% 18%;
+            /* Subtle Border */
+        }
+
+        body {
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            transition: background-color 0.3s ease;
+        }
+
+        .glass-header {
+            background-color: hsl(var(--background) / 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .server-item,
+        .card-item {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+
+        .server-item:hover,
+        .card-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .dark .server-item:hover,
+        .dark .card-item:hover {
+            box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.3);
+        }
+
+        .filter-btn.active {
+            color: hsl(var(--primary-foreground));
+            background-color: hsl(var(--primary));
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <header class="sticky top-0 z-50 w-full border-b border-border/60 glass-header">
+        <div class="container mx-auto flex h-16 max-w-7xl items-center px-4">
+            <a class="flex items-center gap-2.5 mr-6" href="#">
+                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-emerald-400 text-white shadow-md">
+                    <span class="text-base font-extrabold">D</span>
+                </div>
+                <span class="font-bold text-lg tracking-tight">Dot Internet</span>
+            </a>
+            <nav class="flex-1 flex items-center justify-end gap-6 text-sm font-medium">
+                <a href="#servers" class="transition-colors hover:text-primary">Servers</a>
+                <a href="#live-tv" class="transition-colors hover:text-primary">Live TV</a>
+                <a href="#apps" class="transition-colors hover:text-primary">Apps</a>
+            </nav>
+            <button id="theme-toggle" class="ml-4 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card transition-colors hover:bg-muted">
+                <svg id="sun-icon" class="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"></path></svg>
+                <svg id="moon-icon" class="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto max-w-7xl px-4 py-8 md:py-12 space-y-16 md:space-y-24">
+
+        <section class="text-center py-12">
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tighter text-foreground">
+                Dot Internet Ftp & Media Servers
+            </h1>
+            <p class="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
+                Handed out by the Dot Internet team.
+            </p>
+            <div class="mt-8 flex justify-center gap-4">
+                <a href="#servers" class="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-md transition-colors hover:bg-primary-hover">Browse Servers</a>
+                <a href="#live-tv" class="inline-flex items-center justify-center rounded-md border border-border bg-secondary px-6 py-3 text-base font-semibold text-secondary-foreground shadow-sm transition-colors hover:bg-muted">Watch Live TV</a>
+            </div>
+        </section>
+
+        <section id="servers" class="space-y-8">
+            <div class="space-y-2">
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">FTP & Media Servers</h2>
+                <p class="text-muted-foreground text-lg">Filter by category or search to find what you need in seconds.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div id="filter-container" class="flex flex-wrap items-center gap-2">
+                    <button data-filter="all" class="filter-btn active font-semibold px-4 py-2 text-sm rounded-full border border-border bg-secondary hover:bg-muted transition-colors">All Servers</button>
+                    <button data-filter="own" class="filter-btn font-semibold px-4 py-2 text-sm rounded-full border border-border bg-secondary hover:bg-muted transition-colors">🟢 Own</button>
+                    <button data-filter="partner" class="filter-btn font-semibold px-4 py-2 text-sm rounded-full border border-border bg-secondary hover:bg-muted transition-colors">🔵 Partner</button>
+                    <button data-filter="bdix" class="filter-btn font-semibold px-4 py-2 text-sm rounded-full border border-border bg-secondary hover:bg-muted transition-colors">🟣 BDIX</button>
+                </div>
+                <div class="relative">
+                    <svg class="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <input id="server-search" type="text" placeholder="Search for a server..." class="w-full pl-12 pr-4 py-3 rounded-lg border border-border bg-card text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary focus:outline-none">
+                </div>
+            </div>
+
+            <div id="server-list" class="grid grid-cols-1 gap-4">
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div id="live-tv" class="space-y-6">
+                <div class="text-center">
+                    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Live TV</h2>
+                    <p class="text-muted-foreground text-lg mt-2">Stream your favorite channels.</p>
+                </div>
+                <div class="grid gap-6">
+                </div>
+            </div>
+
+            <div id="apps" class="space-y-6">
+                <div class="text-center">
+                    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Apps</h2>
+                    <p class="text-muted-foreground text-lg mt-2">Get the best experience.</p>
+                </div>
+                <div class="grid gap-6">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-border/60 bg-card">
+        <div class="container mx-auto max-w-7xl px-4 py-8 text-center text-muted-foreground text-sm">
+            <p>&copy; 2025 Dot Internet. All rights reserved. Redesigned for a better experience.</p>
+        </div>
+    </footer>
+
+    <script>
+        const servers = [{
+            name: 'Dflix Live',
+            url: 'http://dflix.live',
+            tags: ['own'],
+            group: 'https://www.facebook.com/groups/dflix.live'
+        }, {
+            name: 'Dflix Play',
+            url: 'http://play.dflix.live',
+            tags: ['own']
+        }, {
+            name: 'Dflix CDN',
+            url: 'http://cdn.dflix.live:5050',
+            tags: ['own']
+        }, {
+            name: 'Dflix File Server',
+            url: 'http://fs.dflix.live',
+            tags: ['own']
+        }, {
+            name: 'Dflix Stream Server',
+            url: 'http://stream.dflix.live:8096',
+            tags: ['own']
+        }, {
+            name: 'Circle FTP',
+            url: 'http://circleftp.net',
+            tags: ['partner'],
+            group: 'https://www.facebook.com/groups/circleftp',
+            sublinks: [{
+                name: 'New',
+                url: 'http://new.circleftp.net'
+            }, {
+                name: 'FTP4',
+                url: 'http://ftp4.circleftp.net'
+            }]
+        }, {
+            name: 'Cineplex BD',
+            url: 'https://cineplexbd.net',
+            tags: ['bdix'],
+            group: 'https://www.facebook.com/groups/cineplexbd.net'
+        }, {
+            name: 'Discovery FTP',
+            url: 'https://dflix.discoveryftp.net',
+            tags: ['bdix'],
+            group: 'https://www.facebook.com/groups/discoveryftp'
+        }, {
+            name: 'FM FTP',
+            url: 'https://fmftp.net',
+            tags: ['bdix'],
+            sublinks: [{
+                name: 'Data',
+                url: 'https://fmftp.net/data'
+            }]
+        }, {
+            name: 'Royal Flix',
+            url: 'http://royalflix.net',
+            tags: ['bdix'],
+            sublinks: [{
+                name: 'Data',
+                url: 'http://royalflix.net/Data'
+            }]
+        }, {
+            name: 'CTG Movies',
+            url: 'http://ctgmovies.com',
+            tags: ['bdix']
+        }, {
+            name: 'Crazy CTG',
+            url: 'https://crazyctg.com',
+            tags: ['bdix']
+        }, {
+            name: 'CTG Fun FTP',
+            url: 'http://ftp.ctgfun.com',
+            tags: ['bdix']
+        }, {
+            name: 'Media Server',
+            url: 'http://103.225.94.27/mediaserver',
+            tags: ['bdix'],
+            sublinks: [{
+                name: 'Infobase',
+                url: 'http://103.225.94.27/Infobase'
+            }]
+        }, {
+            name: 'NowHD Time',
+            url: 'https://nowhdtime.com.bd',
+            tags: ['bdix']
+        }, {
+            name: 'Roar Zone Play',
+            url: 'https://play.roarzone.info',
+            tags: ['bdix']
+        }, {
+            name: 'Xenial BB Media',
+            url: 'http://media.xenialbb.net',
+            tags: ['bdix']
+        }, {
+            name: 'Binudon BDIX',
+            url: 'http://bdix.binudon.com',
+            tags: ['bdix']
+        }];
+        const tvServers = [{
+            name: 'IPTV IDN',
+            url: 'http://iptvidn.com'
+        }, {
+            name: 'BD IPTV',
+            url: 'http://tv.bdiptv.net',
+            sublinks: [{
+                name: 'Main Site',
+                url: 'https://bdiptv.net'
+            }]
+        }, {
+            name: 'Dflix TV',
+            url: 'http://tv.dflix.live'
+        }, {
+            name: 'Media IPTV',
+            url: 'http://mediaiptv.net'
+        }, {
+            name: 'BC IPTV',
+            url: 'http://bciptv.net'
+        }];
+        const apps = [{
+            name: 'IPTV IDN App',
+            description: 'Direct Download',
+            url: 'https://app.iptvidn.xyz'
+        }, {
+            name: 'MX Portal',
+            description: 'Dot Internet App',
+            url: 'https://play.google.com/store/apps/details?id=com.maestro.mxportal.dotInternet'
+        }, {
+            name: 'Emby',
+            description: 'Android TV App',
+            url: 'https://play.google.com/store/apps/details?id=tv.emby.embyatv'
+        }, {
+            name: 'Jellyfin',
+            description: 'Android TV App',
+            url: 'https://play.google.com/store/apps/details?id=org.jellyfin.androidtv'
+        }];
+
+        // --- THEME ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            body.classList.add('dark');
+        } else if (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            body.classList.add('dark');
+        }
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        // --- UTILS ---
+        function copyToClipboard(text, element) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalContent = element.innerHTML;
+                element.innerHTML = `<svg class="h-4 w-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" /></svg> Copied!`;
+                element.classList.add('!bg-green-500', '!text-white');
+                setTimeout(() => {
+                    element.innerHTML = originalContent;
+                    element.classList.remove('!bg-green-500', '!text-white');
+                }, 1500);
+            });
+        }
+
+        // --- RENDER FUNCTIONS ---
+        const serverListContainer = document.getElementById('server-list');
+        const tvListContainer = document.querySelector('#live-tv .grid');
+        const appListContainer = document.querySelector('#apps .grid');
+
+        const categoryStyles = {
+            'own': {
+                bg: 'bg-green-50 dark:bg-green-500/10',
+                border: 'border-green-200 dark:border-green-500/20',
+                dot: 'bg-green-500'
+            },
+            'partner': {
+                bg: 'bg-blue-50 dark:bg-blue-500/10',
+                border: 'border-blue-200 dark:border-blue-500/20',
+                dot: 'bg-blue-500'
+            },
+            'bdix': {
+                bg: 'bg-purple-50 dark:bg-purple-500/10',
+                border: 'border-purple-200 dark:border-purple-500/20',
+                dot: 'bg-purple-500'
+            },
+            'tv': {
+                bg: 'bg-red-50 dark:bg-red-500/10',
+                border: 'border-red-200 dark:border-red-500/20',
+                dot: 'bg-red-500'
+            },
+            'app': {
+                bg: 'bg-amber-50 dark:bg-amber-500/10',
+                border: 'border-amber-200 dark:border-amber-500/20',
+                dot: 'bg-amber-500'
+            }
+        };
+
+        function renderServers(serverArray) {
+            if (serverArray.length === 0) {
+                serverListContainer.innerHTML = `<div class="text-center py-12 text-muted-foreground col-span-1"><h3 class="text-xl font-semibold">No servers found</h3><p>Try adjusting your search or filter.</p></div>`;
+                return;
+            }
+            serverListContainer.innerHTML = serverArray.map(server => {
+                const category = server.tags[0];
+                const styles = categoryStyles[category] || {};
+                return `
+                <div class="server-item ${styles.bg} ${styles.border} border rounded-lg p-4 flex flex-col md:flex-row md:items-center gap-4">
+                    <div class="flex-grow">
+                        <div class="flex items-center gap-3"><span class="h-2.5 w-2.5 rounded-full ${styles.dot} flex-shrink-0"></span><h3 class="font-bold text-lg text-foreground">${server.name}</h3></div>
+                        <div class="mt-2 flex items-center gap-2 pl-[22px] flex-wrap">
+                             <a href="${server.url}" target="_blank" class="text-sm text-muted-foreground hover:text-primary transition-colors truncate">${server.url.replace(/https?:\/\//, '')}</a>
+                             <button onclick="copyToClipboard('${server.url}', this)" class="copy-btn flex items-center text-xs text-muted-foreground bg-secondary border border-border p-1 rounded-md transition-all duration-200 ease-in-out hover:bg-muted hover:scale-110 hover:shadow-sm">
+                                <svg class="h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a2.25 2.25 0 01-2.25 2.25h-1.5a2.25 2.25 0 01-2.25-2.25v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg>Copy
+                             </button>
+                        </div>
+                        ${server.sublinks ? `<div class="mt-2 pl-[22px] space-x-3">${server.sublinks.map(link => `<a href="${link.url}" target="_blank" class="text-sm font-medium text-primary hover:underline">${link.name}</a>`).join('')}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 md:ml-auto self-start md:self-center pt-2 md:pt-0">
+                         ${server.group ? `<a href="${server.group}" target="_blank" class="h-9 w-9 flex items-center justify-center rounded-full bg-secondary border border-border transition-all duration-200 ease-in-out hover:bg-muted hover:scale-110 hover:shadow-sm" title="Visit Community Group"><svg class="h-5 w-5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0.01-1.5 1.5-1.5H18V2h-3.4c-4.1 0-5.6 2.5-5.6 5.6V9.5H6v4h3v9h4v-9Z" /></svg></a>` : ''}
+                        <a href="${server.url}" target="_blank" class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover">Visit<svg class="h-4 w-4 ml-1.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg></a>
+                    </div>
+                </div>`
+            }).join('');
+        }
+
+        function renderCards(container, cardArray, category) {
+            const styles = categoryStyles[category] || {};
+            container.innerHTML = cardArray.map(item => `
+                <div class="card-item ${styles.bg} ${styles.border} border rounded-lg p-5 flex flex-col h-full">
+                    <div class="flex-grow">
+                        <div class="flex items-center justify-between"><h3 class="font-bold text-lg text-foreground">${item.name}</h3><span class="h-2.5 w-2.5 rounded-full ${styles.dot} flex-shrink-0"></span></div>
+                        <p class="text-sm text-muted-foreground mt-1">${item.description || item.url.replace(/https?:\/\//, '')}</p>
+                         ${item.sublinks ? `<div class="mt-3 space-x-3">${item.sublinks.map(link => `<a href="${link.url}" target="_blank" class="text-sm font-medium text-primary hover:underline">${link.name}</a>`).join('')}</div>` : ''}
+                    </div>
+                    <a href="${item.url}" target="_blank" class="mt-4 w-full inline-flex items-center justify-center rounded-md bg-secondary px-4 py-2.5 text-sm font-semibold text-secondary-foreground shadow-sm transition-colors hover:bg-muted">${category === 'app' ? 'Download' : 'Visit'}<svg class="h-4 w-4 ml-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg></a>
+                </div>`).join('');
+        }
+
+        // --- FILTER & SEARCH ---
+        const searchInput = document.getElementById('server-search');
+        const filterContainer = document.getElementById('filter-container');
+        let currentFilter = 'all';
+
+        function updateServerDisplay() {
+            const searchQuery = searchInput.value.toLowerCase();
+            const filteredByCategory = servers.filter(server => currentFilter === 'all' || server.tags.includes(currentFilter));
+            const finalFilteredServers = filteredByCategory.filter(server => server.name.toLowerCase().includes(searchQuery) || server.url.toLowerCase().includes(searchQuery));
+            renderServers(finalFilteredServers);
+        }
+
+        filterContainer.addEventListener('click', (e) => {
+            if (e.target.matches('.filter-btn')) {
+                filterContainer.querySelector('.active').classList.remove('active');
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.filter;
+                updateServerDisplay();
+            }
+        });
+
+        searchInput.addEventListener('input', updateServerDisplay);
+
+        // --- INITIAL RENDER ---
+        renderCards(tvListContainer, tvServers, 'tv');
+        renderCards(appListContainer, apps, 'app');
+        updateServerDisplay(); // Initial server render
+    </script>
+</body>
+
+</html>
